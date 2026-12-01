@@ -688,12 +688,29 @@ const seeds: Record<string, Seed> = {
 const usedSlugs = new Set<string>();
 
 const ASSET_CDN_BASE = (process.env.NEXT_PUBLIC_ASSET_CDN_URL || "").replace(/\/+$/, "");
+const USE_LOCAL_ORIGINALS = process.env.NEXT_PUBLIC_USE_LOCAL_IMAGES === "true";
 
 function withAssetCdn(imageUrl: string) {
   if (ASSET_CDN_BASE && imageUrl.startsWith("/samples/")) {
     return `${ASSET_CDN_BASE}${imageUrl}`;
   }
   return imageUrl;
+}
+
+function resolveExpandedImageUrl(item: {
+  id: string;
+  categoryIds: string[];
+  subcategoryId?: string;
+  imageUrl: string;
+}) {
+  if (USE_LOCAL_ORIGINALS && item.imageUrl.startsWith("https://")) {
+    const slot = item.id.split("-").pop() || "11";
+    const localPath = item.subcategoryId
+      ? `/samples/originals/subcategories/${item.subcategoryId}-${slot}.jpg`
+      : `/samples/originals/categories/${item.categoryIds[0]}-${slot}.jpg`;
+    return withAssetCdn(localPath);
+  }
+  return withAssetCdn(item.imageUrl);
 }
 
 /** One HD catalog image per category — owned/sold by Lumenstock */
@@ -775,7 +792,7 @@ const expandedAssets: Asset[] = (expandedAssetsRaw as RawExpandedAsset[]).map((i
   height: item.height,
   owner: "Lumenstock",
   priceHint: "From plan",
-  imageUrl: withAssetCdn(item.imageUrl),
+  imageUrl: resolveExpandedImageUrl(item),
   color: item.color,
   people: item.people,
 }));

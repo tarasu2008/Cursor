@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:a11y": "playwright test tests/a11y.spec.ts"
+    "test:a11y": "playwright test tests/a11y.spec.ts",
+    "images:download-local": "node scripts/download-all-images.mjs"
   },
   "dependencies": {
     "next": "^15.5.6",

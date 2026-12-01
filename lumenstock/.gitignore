@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local auth user store (passwords are hashed; never commit)
 .data/
+
+# locally synced original HD images (slots 11..50 via `npm run images:download-local`)
+/public/samples/originals/
